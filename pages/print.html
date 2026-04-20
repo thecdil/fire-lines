@@ -1,30 +1,74 @@
 ---
-title: "Fire Lines: Exploring the Legacy of 1910's Great Fire in the Northwest, Isabel Marlens, 2023"
+title: "Fire Lines Isabel Marlens"
 permalink: /print.html
 layout: print
 ---
 
-<div class="frontmatter-section text-center">
-    <img src="https://cdil.lib.uidaho.edu/fire-lines/objects/im-01-banner.jpg" class="img-fluid img-figure rounded w-75 mt-5" alt="archival black and white photograph showing people working on a trail near white smoke column" >
-    <h1 class="display-4 mt-5">{{ site.title }}</h1>
-    <p><small>{{ site.tagline }}</small></p>
-    <p class="mt-5">{{ site.author }}</p>
-    <p>{{ site.publication_date }}</p>
+<!-- Title Page -->
+<div class="frontmatter-section title-page">
+    <img
+        src="https://cdil.lib.uidaho.edu/fire-lines/objects/im-01-banner.jpg"
+        class="cover-image"
+        alt="Archival black-and-white photograph showing people working on a trail near a white smoke column">
+    <h1 class="book-title">{{ site.title }}</h1>
+    <p class="book-subtitle">{{ site.tagline }}</p>
+    <hr class="title-page-rule">
+    <p class="book-author">{{ site.author }}</p>
+    <p class="book-publisher">Center for Digital Inquiry and Learning <br>{{ site.publication_date }}</p>
+    
 </div>
 
+<!-- TOC -->
+{% assign about = site.html_pages | where: 'permalink','/about.html' | first %}
+<div class="frontmatter-section toc-section">
+    <h2 class="toc-heading">Contents</h2>
+    <ol class="toc-list">
+        {% for c in site.essay %}
+        <li class="toc-entry">
+            {% if c.chapter %}<span class="toc-chapter-num">{{ c.chapter }}.</span>{% endif %}
+            <a href="#c{{ c.name | replace: '.md', '' }}-title">{{ c.title }}</a>
+        </li>
+        {% endfor %}
+        <li class="toc-entry">
+            <a href="#c-about-title">{{ about.title }}</a>
+        </li>
+    </ol>
+</div>
+
+<!-- Chapters -->
 {% for c in site.essay %}
-<div class="chapter-section" {% if forloop.first %}id="chapter01"{% endif %}>
+<div class="chapter-section" id="c{{ c.name | replace: '.md', '' }}">
 
-    <h2 class="display-5" id="{{ c.name | replace: '.md', '' }}">{{ c.title }}</h2>
-    
+    <header class="chapter-header">
+        <!--{% if c.chapter %}<span class="chapter-number">Chapter {{ c.chapter }}</span>{% endif %}-->
+        <h2 class="chapter-title" id="c{{ c.name | replace: '.md', '' }}-title">{{ c.title }}</h2>
+        {% if c.byline %}<p class="chapter-byline">{{ c.byline }}</p>{% endif %}
+    </header>
+
     <div class="tufte-content tufte-print">
-
-        <article class="pt-0">   
+        <article class="pt-0">
             <section>
             {{ c.content }}
             </section>
         </article>
     </div>
-    
+
 </div>
 {% endfor %}
+
+<!-- About page -->
+<div class="chapter-section" id="c-about">
+
+    <header class="chapter-header">
+        <h2 class="chapter-title" id="c-about-title">{{ about.title }}</h2>
+    </header>
+
+    <div class="tufte-content tufte-print">
+        <article class="pt-0">
+            <section>
+            {{ about.content }}
+            </section>
+        </article>
+    </div>
+
+</div>

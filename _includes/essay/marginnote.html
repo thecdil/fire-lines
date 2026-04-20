@@ -38,10 +38,8 @@
 <label for="{{ include.id | default: include.objectid | slugify }}" class="margin-toggle">&#8853;</label>
 <input type="checkbox" id="{{ include.id | default: include.objectid | slugify }}" class="margin-toggle">
 <span class="marginnote">
-    {% if include.objectid %}<a href="{{ image_link | default: image_src }}" title="{{ image_alt | escape }}">
-        <img alt="{{ image_alt | default: text | escape }}" src="{{ image_src }}" {% if include.style %}style="{{ include.style }}"{% endif %} >
-    </a>
+    {% if include.objectid %}<img alt="{{ image_alt | default: text | escape }}" src="{{ image_src }}" {% if include.style %}style="{{ include.style }}"{% endif %} >
     <br>
-    <span class="pt-4 figure-caption text-center">{% if include.link %}<a href="{{ include.link }}" target="_blank" rel="noopener">{{ include.text }}</a>{% else %}{{ include.text }}{% endif %}</span>
-    {% else %}{% if include.link %}<a href="{{ include.link }}" target="_blank" rel="noopener">{{ include.text }}</a>{% else %}{{ include.text }}{% endif %}{%- endif -%}
+    <span class="pt-4 figure-caption text-center">{% if include.link %}<a href="{{ include.link }}">{{ include.text }}</a>{% else %}{{ include.text }}{% endif %}</span>
+    {% else %}{% if include.link %}<a href="{{ include.link }}">{{ include.text }}</a>{% else %}{{ include.text }}{% endif %}{%- endif -%}
 </span>

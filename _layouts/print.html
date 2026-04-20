@@ -4,75 +4,580 @@
 <!doctype html>
 <html lang="en">
   <head prefix="og: http://ogp.me/ns#">
-    {% include head/head.html %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{{ page.title }}</title>
+    <link rel="shortcut icon" type="image/x-icon" href="https://cdil.lib.uidaho.edu/favicon.ico">
+    <!--
+
+    _____     ____        __  _           ___       _ __   __       
+    / ___/__  / / /__ ____/ /_(_)__  ___  / _ )__ __(_) /__/ /__ ____
+    / /__/ _ \/ / / -_) __/ __/ / _ \/ _ \/ _  / // / / / _  / -_) __/
+    \___/\___/_/_/\__/\__/\__/_/\___/_//_/____/\_,_/_/_/\_,_/\__/_/   
+                                                                
+    built with CollectionBuilder-CSV
+    https://github.com/CollectionBuilder/collectionbuilder-csv
+    -->
+    <meta name="generator" content="collectionbuilder-csv" />
+    <meta http-equiv="Content-Language" content="en-us" >
+    {% comment %} 
+        Meta tags and analytics are added during production build ONLY 
+    {%- endcomment -%}
+    {% if jekyll.environment == "production" %}
+    <meta name="description" content="{{ site.description | escape }}">
+    <meta name="author" content="{% if site.author %}{{ site.author | escape }}, {% endif %}{{ site.organization-name | escape }}" >
+    <!-- DC meta --> 
+    <link rel="schema.DCTERMS" href="http://purl.org/dc/terms/" />
+    <meta name="DCTERMS.title" content="{{ page.title | escape }}, {{ site.title | escape }}" xml:lang="en" />
+    {% if site.author or site.organization-name %}<meta name="DCTERMS.creator" content="{{ site.author | default: site.organization-name | escape }}" xml:lang="en" />{% endif %}
+    {% if site.organization-name %}<meta name="DCTERMS.publisher" content="{{ site.organization-name | escape }}" xml:lang="en" />{% endif %}
+    <meta name="DCTERMS.date" content="{{ site.publication_date }}" xml:lang="en" />
+    <meta name="DCTERMS.description" content="{{ site.description | escape }}" xml:lang="en" />
+    {% include head/analytics.html %}
+    {%- endif -%}
+    <!-- Last build date: {{ site.time | date: "%Y-%m-%d" }} -->
+
+    <!-- Book-quality serif typeface for print -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!--<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">-->
+    <link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;700&display=swap" rel="stylesheet">
 
     <script src="{{ '/assets/lib/paged.polyfill.js' | relative_url }}"></script>
     <link rel="stylesheet" href="{{ '/assets/lib/paged.interface.css' | relative_url }}" >
 
     <style>
-        /* 
-            custom print styles for paged.js 
-            https://pagedjs.org/documentation/5-web-design-for-print/
-        */
-
-        /* page basics */
-        @page {
-            size: letter;
-            margin: 1.5in 1.5in;
-            /* 
-            bleed: 6mm;
-            marks: crop cross;
-            */
-        }
         /*
-        @page:left { 
-            margin-left: 25mm;
-            margin-right: 10mm;
-        }
-        @page:right {
-            margin-left: 25mm;
-            margin-right: 10mm;
-        }
-        */
-        /* chapter page set up */
-        @page:right chapter {
-            @bottom-center {
-                content: counter(page);
-                font-size: 11px;
+         * Fire Lines — Paged.js Print Styles
+         * Book-quality PDF layout using CSS Paged Media
+         * https://pagedjs.org/en/documentation/5-web-design-for-print/
+         * https://pagedjs.org/en/documentation/7-generated-content-in-margin-boxes/
+         */
+
+        /* =====================================================================
+           PAGE GEOMETRY
+           ===================================================================== */
+
+        @media print {
+
+            /* Base page: letter, symmetric fallback */
+            @page {
+                size: letter;
+                margin: 0.875in 1.25in 1.1in 1.25in;
             }
+
             /*
-            @top-center {
-                content: string(ctitle);
-                text-transform: uppercase;
-                font-size: 11px;
-            }*/
-        }
-        @page:left chapter {
-            @bottom-center {
-                content: counter(page);
-                font-size: 11px;
+             * Verso pages (left / even-numbered)
+             * Outer margin = left side; inner (gutter) = right side.
+             * Running header: book title, flush left.
+             * Page number: bottom-left (outer corner).
+             */
+            @page :left {
+                margin-left: 1.25in;
+                margin-right: 0.875in;
+
+                @top-left {
+                    content: string(bookTitle);
+                    font-family: 'Noto Sans', sans-serif;
+                    font-size: 8.5pt;
+                    font-style: italic;
+                    letter-spacing: 0.04em;
+                    color: #555;
+                    border-bottom: 0.4pt solid #bbb;
+                    padding-bottom: 5pt;
+                    vertical-align: bottom;
+                }
+
+                @bottom-left {
+                    content: counter(page);
+                    font-family: 'Noto Sans', sans-serif;
+                    font-size: 9pt;
+                    color: #555;
+                }
             }
+
             /*
-            @top-center {
-                content: "{{ site.title }}";
-                text-transform: uppercase;
-                font-size: 11px;
-            }*/
+             * Recto pages (right / odd-numbered)
+             * Outer margin = right side; inner (gutter) = left side.
+             * Running header: chapter title, flush right.
+             * Page number: bottom-right (outer corner).
+             */
+            @page :right {
+                margin-left: 0.875in;
+                margin-right: 1.25in;
+
+                @top-right {
+                    content: string(chapterTitle, first-except);
+                    font-family: 'Noto Sans', sans-serif;
+                    font-size: 8.5pt;
+                    font-style: italic;
+                    letter-spacing: 0.04em;
+                    color: #555;
+                    border-bottom: 0.4pt solid #bbb;
+                    padding-bottom: 5pt;
+                    vertical-align: bottom;
+                }
+
+                @bottom-right {
+                    content: counter(page);
+                    font-family: 'Noto Sans', sans-serif;
+                    font-size: 9pt;
+                    color: #555;
+                }
+            }
+
+            /* Blank pages inserted by forced breaks: no headers or page numbers */
+            @page :blank {
+                @top-left   { content: none; }
+                @top-right  { content: none; }
+                @bottom-left  { content: none; }
+                @bottom-right { content: none; }
+            }
+
+            /*
+             * Frontmatter named page (title page, TOC):
+             * No running headers or page numbers.
+             */
+            @page frontmatter {
+                @top-left     { content: none; }
+                @top-center   { content: none; }
+                @top-right    { content: none; }
+                @bottom-left  { content: none; }
+                @bottom-center { content: none; }
+                @bottom-right { content: none; }
+            }
+
+            /* Chapter named page — inherits running headers from :left / :right */
+            @page chapter { }
+
+            /* =====================================================================
+               PAGE BREAKS & NAMED PAGES
+               ===================================================================== */
+
+            .frontmatter-section {
+                page: frontmatter;
+                break-before: right;
+            }
+
+            .chapter-section {
+                page: chapter;
+                break-before: right;
+            }
+
+            /* Reset display page counter to 1 at the first chapter */
+            .chapter-section:first-of-type {
+                counter-reset: page 1;
+            }
+
+            /* =====================================================================
+               RUNNING HEADER STRING SETS
+               ===================================================================== */
+
+            /* Captured once from the title page h1 */
+            h1.book-title {
+                string-set: bookTitle content(text);
+            }
+
+            /* Updated at every chapter heading */
+            h2.chapter-title {
+                string-set: chapterTitle content(text);
+            }
+
+            /* =====================================================================
+               WIDOWS, ORPHANS & BREAK AVOIDANCE
+               ===================================================================== */
+
+            p { orphans: 3; widows: 3; }
+
+            h2, h3, h4, .chapter-header, figcaption {
+                break-after: avoid;
+                page-break-after: avoid;
+            }
+
+            figure {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+        } /* end @media print */
+
+
+        /* =====================================================================
+           BASE TYPOGRAPHY
+           (applies in both the browser preview and print)
+           ===================================================================== */
+
+        body {
+            font-family: 'Noto Sans', sans-serif;
+            font-size: 11.5pt;
+            line-height: 1.65;
+            color: #1a1a1a;
+            background: #fff;
+            margin: 0;
+            padding: 0;
         }
-        /* set page numbers at first chapter */
-        #chapter01 { counter-reset: page 1; }
-        /* set up page breaks */
-        .frontmatter-section {
-            break-before: right;
+
+
+        /* =====================================================================
+           TITLE PAGE
+           ===================================================================== */
+
+        .title-page {
+            text-align: center;
+            padding-top: 2in;
+            padding-bottom: 1in;
         }
-        .chapter-section {
-            page: chapter;
-            break-before: right;
-            margin-top: 8em; 
+
+        .cover-image {
+            width: 88%;
+            max-width: 5in;
+            height: auto;
+            display: block;
+            margin: 0 auto 0.7in;
         }
-        h2 {
-            string-set: ctitle content(text);
+
+        h1.book-title {
+            font-family: 'Rubik Dirt', cursive;
+            font-size: 34pt;
+            font-weight: 400;
+            font-style: normal;
+            line-height: 1.05;
+            margin: 0 0 0.1in;
+            color: #1a1a1a;
         }
+
+        .book-subtitle {
+            font-size: 13pt;
+            font-style: italic;
+            color: #444;
+            margin: 0 0 0.15in;
+            line-height: 1.4;
+        }
+
+        .title-page-rule {
+            width: 2in;
+            border: none;
+            border-top: 0.75pt solid #bbb;
+            margin: 0 auto 0.15in;
+        }
+
+        .book-author {
+            font-size: 13.5pt;
+            font-style: normal;
+            margin: 0 0 0.1in;
+            color: #1a1a1a;
+        }
+
+        .book-publisher,
+        .book-date {
+            font-size: 10pt;
+            font-style: italic;
+            color: #666;
+            margin: 0.03in 0 0;
+        }
+
+
+        /* =====================================================================
+           TABLE OF CONTENTS
+           ===================================================================== */
+
+        .toc-section {
+            padding-top: 1.75in;
+        }
+
+        .toc-heading {
+            font-family: 'Noto Sans', sans-serif;
+            font-size: 24pt;
+            font-weight: 400;
+            font-style: italic;
+            color: #1a1a1a;
+            margin: 0 0 0.45in;
+            border-bottom: 0.75pt solid #ccc;
+            padding-bottom: 0.15in;
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .toc-entry {
+            display: flex;
+            align-items: baseline;
+            padding: 0.11in 0;
+            border-bottom: 0.5pt dotted #ccc;
+        }
+
+        .toc-chapter-num {
+            font-size: 9.5pt;
+            font-style: italic;
+            color: #888;
+            white-space: nowrap;
+            margin-right: 0.4em;
+            min-width: 1.5em;
+        }
+
+        .toc-entry a {
+            display: block;
+            flex: 1;
+            color: #1a1a1a;
+            text-decoration: none;
+            font-size: 12pt;
+            line-height: 1.4;
+            background: none;
+            text-shadow: none;
+        }
+
+        /* Auto-generated page numbers via target-counter */
+        .toc-entry a::after {
+            content: target-counter(attr(href url), page);
+            float: right;
+            font-style: italic;
+            color: #777;
+            margin-left: 0.25em;
+        }
+
+
+        /* =====================================================================
+           CHAPTER HEADER
+           ===================================================================== */
+
+        .chapter-header {
+            padding-top: 2.4in;
+            padding-bottom: 0.4in;
+            border-bottom: 0.75pt solid #ddd;
+            margin-bottom: 0.5in;
+        }
+
+        .chapter-number {
+            display: block;
+            font-size: 9.5pt;
+            font-style: italic;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 0.1in;
+        }
+
+        h2.chapter-title {
+            font-family: 'Rubik Dirt', cursive;
+            font-size: 30pt;
+            font-weight: 400;
+            font-style: italic;
+            line-height: 1.1;
+            margin: 0;
+            color: #1a1a1a;
+        }
+
+        .chapter-byline {
+            font-size: 11pt;
+            font-style: italic;
+            color: #666;
+            margin-top: 0.2in;
+        }
+
+
+        /* =====================================================================
+           TUFTE CONTENT OVERRIDES FOR PRINT
+           ===================================================================== */
+
+        .tufte-content.tufte-print {
+            padding-left: 0;
+            max-width: 100%;
+            color: #1a1a1a;
+            counter-reset: sidenote-counter;
+            font-size: 11.5pt;
+        }
+
+        .tufte-content.tufte-print article {
+            padding: 0;
+        }
+
+        .tufte-content.tufte-print section,
+        .tufte-content.tufte-print h2,
+        .tufte-content.tufte-print h3 {
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+
+        .tufte-content.tufte-print p,
+        .tufte-content.tufte-print li,
+        .tufte-content.tufte-print dt,
+        .tufte-content.tufte-print dd {
+            font-size: 11.5pt;
+            line-height: 1.65;
+        }
+
+        /* Full-width content columns */
+        .tufte-content.tufte-print section > p,
+        .tufte-content.tufte-print section > footer,
+        .tufte-content.tufte-print section > table,
+        .tufte-content.tufte-print section > dl,
+        .tufte-content.tufte-print section > ol,
+        .tufte-content.tufte-print section > ul {
+            width: 100%;
+        }
+
+        /* Sub-section headings within chapter content */
+        .tufte-content.tufte-print h2 {
+            font-family: 'Noto Sans', sans-serif;
+            font-size: 17pt;
+            font-weight: 400;
+            font-style: italic;
+            margin-top: 1.8em;
+            margin-bottom: 0.5em;
+            color: #1a1a1a;
+        }
+
+        .tufte-content.tufte-print h3 {
+            font-family: 'Noto Sans', sans-serif;
+            font-size: 13pt;
+            font-weight: 500;
+            font-style: italic;
+            margin-top: 1.4em;
+            margin-bottom: 0.4em;
+            color: #1a1a1a;
+        }
+
+        /* Blockquotes */
+        .tufte-content.tufte-print blockquote {
+            margin: 1.3em 0 1.3em 1.5em;
+            padding: 0.2em 0 0.2em 1em;
+            border-left: 1.5pt solid #ccc;
+            font-style: italic;
+            font-size: 11pt;
+            color: #333;
+        }
+
+        .tufte-content.tufte-print blockquote p {
+            width: 100%;
+            margin-right: 0;
+            font-size: 11pt;
+        }
+
+        .tufte-content.tufte-print blockquote footer p {
+            width: 100%;
+            font-size: 9.5pt;
+            text-align: right;
+            font-style: normal;
+            color: #666;
+        }
+
+        /* Figures */
+        .tufte-content.tufte-print figure {
+            max-width: 100%;
+            margin: 1.5em 0 2em;
+        }
+
+        .tufte-content.tufte-print figure.fullwidth {
+            max-width: 100%;
+            clear: both;
+        }
+
+        .tufte-content.tufte-print figure img,
+        .tufte-content.tufte-print .img-fluid {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .tufte-content.tufte-print figcaption,
+        .tufte-content.tufte-print figure.fullwidth figcaption {
+            float: none;
+            clear: both;
+            width: 100%;
+            margin-right: 0;
+            margin-top: 0.4em;
+            font-size: 9pt;
+            line-height: 1.4;
+            color: #666;
+            font-style: italic;
+        }
+
+        /*
+         * Sidenotes & margin notes
+         * The Tufte layout floats these into the outer margin on screen.
+         * For print, we render them inline as indented annotations.
+         */
+        .tufte-content.tufte-print .sidenote,
+        .tufte-content.tufte-print .marginnote {
+            display: block;
+            float: none;
+            clear: both;
+            width: 100%;
+            margin: 0.5em 0 0.5em 1.25em;
+            padding: 0.25em 0.6em 0.25em 0.75em;
+            border-left: 1.5pt solid #ddd;
+            font-size: 9.5pt;
+            line-height: 1.45;
+            color: #666;
+            font-style: italic;
+            margin-right: 0;
+        }
+
+        .tufte-content.tufte-print .sidenote::before {
+            font-size: 8pt;
+            top: -0.3em;
+            position: relative;
+        }
+
+        /* Hide the interactive toggle checkbox/labels */
+        .tufte-content.tufte-print label.margin-toggle,
+        .tufte-content.tufte-print label.sidenote-number,
+        .tufte-content.tufte-print input.margin-toggle {
+            display: none !important;
+        }
+
+        /* Links: clean underline, no gradient shadows */
+        .tufte-content.tufte-print a:link,
+        .tufte-content.tufte-print a:visited {
+            color: #1a1a1a;
+            text-decoration: underline;
+            text-decoration-color: #aaa;
+            background: none;
+            text-shadow: none;
+        }
+
+        /* Horizontal rules */
+        .tufte-content.tufte-print hr {
+            display: block;
+            width: 35%;
+            margin: 1.75em auto;
+            border: none;
+            border-top: 0.75pt solid #ccc;
+        }
+
+        /* Tables */
+        .tufte-content.tufte-print table {
+            font-size: 10pt;
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1.2em 0;
+        }
+
+        .tufte-content.tufte-print th,
+        .tufte-content.tufte-print td {
+            padding: 0.25em 0.6em;
+            border-bottom: 0.5pt solid #ddd;
+            text-align: left;
+        }
+
+        .tufte-content.tufte-print th {
+            font-weight: 600;
+            border-bottom: 1pt solid #aaa;
+        }
+
+        /* References chapter — slightly smaller text for dense citation list */
+        .chapter-section:last-of-type .tufte-content.tufte-print p {
+            font-size: 10.5pt;
+            line-height: 1.55;
+        }
+
+        /* Bootstrap utility overrides */
+        .tufte-content.tufte-print .pt-0 { padding-top: 0 !important; }
+        .tufte-content.tufte-print .mt-5 { margin-top: 1rem !important; }
 
     </style>
   </head>
